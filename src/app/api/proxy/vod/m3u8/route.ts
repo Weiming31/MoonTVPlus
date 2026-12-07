@@ -9,6 +9,10 @@ import { buildProxyM3u8Headers, buildProxyStreamHeaders } from '@/lib/server/pro
 
 export const runtime = 'nodejs';
 
+// 上游取流超时：默认 12s。机房 IP 被 CDN 黑洞（只挂连接不回包）时，
+// 宁可早点退回直连，也别让播放器干等默认的几百秒。
+const PROXY_FETCH_TIMEOUT_MS = Number(process.env.PROXY_FETCH_TIMEOUT_MS) || 12000;
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const url = searchParams.get('url');
@@ -50,6 +54,8 @@ export async function GET(request: Request) {
       cache: 'no-cache',
       redirect: 'follow',
       credentials: 'same-origin',
+      // 上游卡死时不要无限等：超时按「取不到」处理，走下面的直连回退
+      signal: AbortSignal.timeout(PROXY_FETCH_TIMEOUT_MS),
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
         'Referer': decodedUrl,
@@ -57,7 +63,16 @@ export async function GET(request: Request) {
     });
 
     if (!response.ok) {
-      return NextResponse.json({ error: 'Failed to fetch m3u8' }, { status: 500 });
+      // 上游明确拒绝（403 / 444 之类最常见：CDN 只放行家宽或特定地区 IP）。
+      // 直接 500 只会让人看到一句 Failed to fetch m3u8，什么线索都没有；
+      // 这里改成 302 直连，并把上游状态码放进响应头 —— 播放器能再试一次，
+      // F12 里也能立刻看出是谁拒绝的。
+      console.warn(`[proxy/m3u8] upstream ${response.status} for ${decodedUrl}`);
+      const fallback = NextResponse.redirect(decodedUrl, 302);
+      fallback.headers.set('X-Proxy-Fallback', 'upstream');
+      fallback.headers.set('X-Proxy-Upstream-Status', String(response.status));
+      fallback.headers.set('Cache-Control', 'no-store');
+      return fallback;
     }
 
     const contentType = response.headers.get('Content-Type') || '';
@@ -89,7 +104,19 @@ export async function GET(request: Request) {
       headers,
     });
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to fetch m3u8' }, { status: 500 });
+    // 网络层失败（DNS 解析不到、TLS 握手失败、超时被 abort、响应不是合法 playlist…）
+    // 同样退回 302 直连，并把原因塞进响应头。
+    const reason = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+    console.warn(`[proxy/m3u8] fetch failed: ${reason} (${url})`);
+    try {
+      const fallback = NextResponse.redirect(decodeURIComponent(url), 302);
+      fallback.headers.set('X-Proxy-Fallback', 'error');
+      fallback.headers.set('X-Proxy-Error', reason.slice(0, 200));
+      fallback.headers.set('Cache-Control', 'no-store');
+      return fallback;
+    } catch {
+      return NextResponse.json({ error: 'Failed to fetch m3u8', reason }, { status: 500 });
+    }
   } finally {
     // 确保 response 被正确关闭以释放资源
     if (response && !responseUsed) {
