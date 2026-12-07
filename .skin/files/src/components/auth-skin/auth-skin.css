@@ -847,3 +847,262 @@
     transition: none;
   }
 }
+
+/* ==========================================================================
+   亮色主题（跟随站点 ThemeToggle：html 上是 .dark 或无 .dark）
+   --------------------------------------------------------------------------
+   配色直接对齐 .skin/theme.css 的亮色档：
+     主色 #ef2657 / 次色 #6440f0 / 底 #f6f2f5 / 文字 #241b28
+   深色海报在亮色下会变成"糊灰块"，所以亮色不显示海报，改用和站点同色系的
+   光晕 + 暖白渐变撑底；卡片换成白色玻璃，保证和深色是同一套设计语言。
+   ========================================================================== */
+
+html:not(.dark) .auth-stage {
+  --auth-ink: #241b28;
+  --auth-ink-soft: #6b5d73;
+  --auth-ink-mute: rgba(107, 93, 115, 0.62);
+  --auth-hi: #ef2657;
+  --auth-hi-2: #6440f0;
+  --auth-card: rgba(255, 255, 255, 0.62);
+  --auth-line: rgba(36, 27, 40, 0.1);
+  --auth-line-strong: rgba(36, 27, 40, 0.16);
+
+  background: #f6f2f5;
+  color-scheme: light;
+}
+
+/* 深色海报 → 亮色不显示，避免整屏发灰 */
+html:not(.dark) .auth-lqip,
+html:not(.dark) .auth-poster,
+html:not(.dark) .auth-bg video {
+  opacity: 0;
+}
+
+/* 铺底：暖白 + 主色/次色双向光晕，和 theme.css 的 body 同一个配方 */
+html:not(.dark) .auth-bg {
+  background:
+    radial-gradient(90% 62% at 84% -10%, rgba(239, 38, 87, 0.16), transparent 64%),
+    radial-gradient(72% 58% at 6% 104%, rgba(100, 64, 240, 0.14), transparent 62%),
+    linear-gradient(180deg, #faf7f9 0%, #f4eef3 46%, #efe8ee 100%);
+}
+
+html:not(.dark) .auth-bg::before {
+  background: radial-gradient(
+    120% 90% at 50% 0%,
+    rgba(255, 255, 255, 0.55),
+    rgba(255, 255, 255, 0) 70%
+  );
+}
+
+/* 亮色不需要压暗，改成"右侧提亮 + 边缘留白"的柔和光，深浅层次靠它 */
+html:not(.dark) .auth-bg::after {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(250, 247, 249, 0.86) 0%,
+      rgba(250, 247, 249, 0.66) 26%,
+      rgba(250, 247, 249, 0.16) 48%,
+      rgba(250, 247, 249, 0) 60%
+    ),
+    radial-gradient(
+      60% 50% at 82% 58%,
+      rgba(255, 255, 255, 0.5) 0%,
+      rgba(255, 255, 255, 0.12) 58%,
+      rgba(255, 255, 255, 0) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.4) 0%,
+      rgba(255, 255, 255, 0) 22%,
+      rgba(255, 255, 255, 0) 72%,
+      rgba(246, 242, 245, 0.9) 100%
+    );
+}
+
+/* ---- 工具栏 ---- */
+html:not(.dark) .auth-toolbar button {
+  color: var(--auth-ink-soft);
+  background: rgba(255, 255, 255, 0.62);
+  border-color: var(--auth-line-strong);
+  box-shadow: 0 6px 18px -12px rgba(36, 27, 40, 0.5);
+}
+
+html:not(.dark) .auth-toolbar button:hover {
+  color: var(--auth-ink);
+  background: #fff;
+}
+
+/* ---- 卡片 ---- */
+html:not(.dark) .auth-card {
+  border-color: rgba(255, 255, 255, 0.9);
+  background: var(--auth-card);
+  box-shadow:
+    0 30px 70px -34px rgba(36, 27, 40, 0.32),
+    0 2px 6px -2px rgba(36, 27, 40, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+html:not(.dark) .auth-card::before {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.95),
+    transparent
+  );
+}
+
+/* 品牌点：深色内芯在亮色下要翻成白芯，才看得出"挖空" */
+html:not(.dark) .auth-brand-dot {
+  box-shadow: 0 0 18px rgba(239, 38, 87, 0.35);
+}
+
+html:not(.dark) .auth-brand-dot::after {
+  background: rgba(255, 255, 255, 0.72);
+}
+
+/* ---- 文字 ---- */
+html:not(.dark) .auth-title,
+html:not(.dark) .auth-hero h2 {
+  color: var(--auth-ink);
+}
+
+html:not(.dark) .auth-title {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+html:not(.dark) .auth-hero h2 {
+  text-shadow: 0 18px 44px rgba(255, 255, 255, 0.85);
+}
+
+html:not(.dark) .auth-hero em {
+  background: linear-gradient(120deg, #241b28 6%, var(--auth-hi) 52%, var(--auth-hi-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+html:not(.dark) .auth-hero strong {
+  color: var(--auth-ink);
+}
+
+/* ---- 表单 ---- */
+html:not(.dark) .auth-card input[type='text'],
+html:not(.dark) .auth-card input[type='password'] {
+  background: rgba(255, 255, 255, 0.66);
+  border-color: rgba(36, 27, 40, 0.14);
+  box-shadow: inset 0 1px 2px rgba(36, 27, 40, 0.04);
+}
+
+html:not(.dark) .auth-card input::placeholder {
+  color: rgba(107, 93, 115, 0.6);
+}
+
+html:not(.dark) .auth-card input:hover {
+  border-color: rgba(36, 27, 40, 0.24);
+}
+
+html:not(.dark) .auth-card input:focus,
+html:not(.dark) .auth-card input:focus-visible {
+  border-color: rgba(239, 38, 87, 0.6);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(239, 38, 87, 0.12);
+}
+
+/* 自动填充：深色皮肤的 #16131d 底要换成白 */
+html:not(.dark) .auth-card input:-webkit-autofill,
+html:not(.dark) .auth-card input:-webkit-autofill:hover,
+html:not(.dark) .auth-card input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--auth-ink);
+  -webkit-box-shadow: 0 0 0 1000px #fff inset;
+  caret-color: var(--auth-ink);
+}
+
+/* ---- 次要与第三方按钮 ---- */
+html:not(.dark) .auth-third-btn {
+  background: rgba(255, 255, 255, 0.6);
+  border-color: rgba(36, 27, 40, 0.14);
+}
+
+html:not(.dark) .auth-third-btn:hover:not(:disabled) {
+  background: #fff;
+  border-color: rgba(36, 27, 40, 0.24);
+}
+
+html:not(.dark) .auth-alt button,
+html:not(.dark) .auth-alt-link {
+  color: var(--auth-hi);
+  border-bottom-color: rgba(239, 38, 87, 0.35);
+}
+
+html:not(.dark) .auth-alt button:hover,
+html:not(.dark) .auth-alt-link:hover {
+  color: #a8103a;
+}
+
+html:not(.dark) .auth-submit {
+  background: linear-gradient(135deg, var(--auth-hi), #d92a72 58%, var(--auth-hi-2));
+  box-shadow: 0 14px 30px -14px rgba(239, 38, 87, 0.6);
+}
+
+html:not(.dark) .auth-submit:hover:not(:disabled) {
+  box-shadow: 0 18px 38px -16px rgba(239, 38, 87, 0.72);
+}
+
+/* ---- 提示与状态块 ---- */
+html:not(.dark) .auth-error {
+  border-color: rgba(200, 24, 74, 0.28);
+  background: rgba(239, 38, 87, 0.08);
+  color: #b3123a;
+}
+
+html:not(.dark) .auth-note--ok {
+  border-color: rgba(24, 154, 96, 0.28);
+  background: rgba(24, 154, 96, 0.09);
+  color: #106b45;
+}
+
+html:not(.dark) .auth-note--info {
+  border-color: rgba(100, 64, 240, 0.26);
+  background: rgba(100, 64, 240, 0.08);
+  color: #3f2a9e;
+}
+
+html:not(.dark) .auth-bind-code {
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--auth-ink);
+}
+
+/* ---- 底部版本号 ---- */
+html:not(.dark) .auth-version {
+  color: rgba(107, 93, 115, 0.6);
+}
+
+html:not(.dark) .auth-version:hover {
+  color: var(--auth-ink);
+  background: rgba(255, 255, 255, 0.7);
+  border-color: var(--auth-line-strong);
+}
+
+html:not(.dark) .auth-version-state.is-warn {
+  color: #9a6b00;
+}
+
+html:not(.dark) .auth-version-state.is-ok {
+  color: #16794f;
+}
+
+/* ---- 手机断点：深色那条 #07060a 收尾必须换掉，否则卡片坐在黑边里 ---- */
+@media (max-width: 860px) {
+  html:not(.dark) .auth-bg::before {
+    background: rgba(255, 255, 255, 0.28);
+  }
+
+  html:not(.dark) .auth-bg::after {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.42) 0%,
+      rgba(255, 255, 255, 0) 30%,
+      rgba(246, 242, 245, 0.55) 72%,
+      #f6f2f5 100%
+    );
+  }
+}
