@@ -422,10 +422,7 @@ function LoginPageClient() {
           <br />
           把选择留给自己
         </h2>
-        <p>
-          <strong>{siteName}</strong>
-          {' '}只是把这间放映室打开。选片、追剧、收藏，一切照旧 —— 只是今晚的界面安静一点。
-        </p>
+        <p>选片、追剧、收藏，一切照旧 —— 只是今晚的界面安静一点。</p>
       </aside>
 
       <VersionBadge />

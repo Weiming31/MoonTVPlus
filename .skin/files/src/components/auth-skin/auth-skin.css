@@ -898,9 +898,9 @@ html:not(.dark) .auth-bg {
 html:not(.dark) .auth-bg::before {
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.32) 0%,
-    rgba(255, 255, 255, 0.12) 55%,
-    rgba(255, 255, 255, 0.28) 100%
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.08) 55%,
+    rgba(255, 255, 255, 0.18) 100%
   );
 }
 
@@ -909,23 +909,23 @@ html:not(.dark) .auth-bg::after {
   background:
     linear-gradient(
       90deg,
-      rgba(250, 247, 249, 0.94) 0%,
-      rgba(250, 247, 249, 0.78) 26%,
-      rgba(250, 247, 249, 0.26) 46%,
+      rgba(250, 247, 249, 0.84) 0%,
+      rgba(250, 247, 249, 0.62) 26%,
+      rgba(250, 247, 249, 0.18) 46%,
       rgba(250, 247, 249, 0) 60%
     ),
     radial-gradient(
       58% 50% at 82% 58%,
-      rgba(255, 255, 255, 0.42) 0%,
-      rgba(255, 255, 255, 0.1) 58%,
+      rgba(255, 255, 255, 0.32) 0%,
+      rgba(255, 255, 255, 0.07) 58%,
       rgba(255, 255, 255, 0) 100%
     ),
     linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.35) 0%,
+      rgba(255, 255, 255, 0.26) 0%,
       rgba(255, 255, 255, 0) 24%,
       rgba(255, 255, 255, 0) 70%,
-      rgba(246, 242, 245, 0.92) 100%
+      rgba(246, 242, 245, 0.80) 100%
     );
 }
 
@@ -1103,15 +1103,15 @@ html:not(.dark) .auth-version-state.is-ok {
 /* ---- 手机断点：深色那条 #07060a 收尾必须换掉，否则卡片坐在黑边里 ---- */
 @media (max-width: 860px) {
   html:not(.dark) .auth-bg::before {
-    background: rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.20);
   }
 
   html:not(.dark) .auth-bg::after {
     background: linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.42) 0%,
+      rgba(255, 255, 255, 0.30) 0%,
       rgba(255, 255, 255, 0) 30%,
-      rgba(246, 242, 245, 0.55) 72%,
+      rgba(246, 242, 245, 0.45) 72%,
       #f6f2f5 100%
     );
   }
