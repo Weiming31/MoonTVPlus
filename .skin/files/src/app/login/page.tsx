@@ -74,7 +74,7 @@ function LoginPageClient() {
       const shouldAsk = storageType && storageType !== 'localstorage';
       setShouldAskUsername(shouldAsk);
 
-      // 设置背景图（支持多张随机选择）—— 交给 AuthShell 当海报层，视频再叠上去
+      // 设置背景图（支持多张随机选择）—— 交给 AuthShell 当静态背景层（无视频）
       const loginBg = runtimeConfig?.LOGIN_BACKGROUND_IMAGE;
       if (loginBg) {
         const urls = loginBg

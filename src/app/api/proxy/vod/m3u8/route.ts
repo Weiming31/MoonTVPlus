@@ -103,21 +103,29 @@ export async function GET(request: Request) {
   }
 }
 
-function rewriteM3U8Content(content: string, baseUrl: string, req: Request, source: string) {
-  // 从 referer 头提取协议信息
-  const referer = req.headers.get('referer');
-  let protocol = 'http';
-  if (referer) {
-    try {
-      const refererUrl = new URL(referer);
-      protocol = refererUrl.protocol.replace(':', '');
-    } catch (error) {
-      // ignore
-    }
+/**
+ * 推出本代理的挂载路径（形如 `/api/proxy/vod`），用于生成 playlist 子链。
+ *
+ * 子链一律写成「站点根相对路径」：浏览器、hls.js、原生 HLS 都按 playlist
+ * 自身的 URL 去解析相对路径，协议与主机名自动继承，不需要任何推断。
+ *
+ * 旧实现用 Referer 猜协议、缺省 'http'、再用 Host 拼绝对地址，结果是：
+ * 播放页强制 `referrer: no-referrer` 时 Referer 必为空 → https 站点生成
+ * `http://…/segment?…` 子链 → 被浏览器当混合内容拦掉，ts 根本不发请求。
+ * 另外用路径还顺带解决反代改写 Host、站点挂子路径（basePath）两种错拼。
+ */
+function proxyBaseFromRequest(req: Request): string {
+  try {
+    const pathname = new URL(req.url).pathname;
+    const base = pathname.replace(/\/m3u8\/?$/, '');
+    return base || '/api/proxy/vod';
+  } catch {
+    return '/api/proxy/vod';
   }
+}
 
-  const host = req.headers.get('host');
-  const proxyBase = `${protocol}://${host}/api/proxy/vod`;
+function rewriteM3U8Content(content: string, baseUrl: string, req: Request, source: string) {
+  const proxyBase = proxyBaseFromRequest(req);
 
   const lines = content.split('\n');
   const rewrittenLines: string[] = [];

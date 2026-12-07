@@ -3,7 +3,7 @@
  * EdgeOne / 通用构建前的皮肤覆盖（skin overlay）。
  *
  * 皮肤放在 .skin/ 下，按上游相对路径组织：
- *   .skin/files/**                  → 直接覆盖到仓库根（16 个文件）
+ *   .skin/files/**                  → 直接覆盖到仓库根（12 个文件）
  *   .skin/theme.css                 → 额外落到 public/icons/skin/theme.css
  *
  * 为什么 theme.css 要单独搬：
@@ -32,6 +32,7 @@ import {
   readFileSync,
   statSync,
 } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -136,16 +137,9 @@ function assertSkinApplied() {
     errors.push('登录页残留旧版 auth-sub 副标题');
   }
 
-  // 背景资源必须齐全，缺一个就会掉档到纯色
+  // 背景海报必须齐全，缺一个就会掉档到纯色（视频层已移除，登录页只用静态海报）
   const bgDir = join(ROOT, 'public', 'icons', 'skin');
-  const need = [
-    'login-bg-1440.av1.mp4',
-    'login-bg-1440.h264.mp4',
-    'login-bg-640.av1.mp4',
-    'login-bg-640.h264.mp4',
-    'login-bg-poster-1440.webp',
-    'login-bg-poster-640.webp',
-  ];
+  const need = ['login-bg-poster-1440.webp', 'login-bg-poster-640.webp'];
   const missing = need.filter((n) => {
     const p = join(bgDir, n);
     return !existsSync(p) || statSync(p).size === 0;
@@ -170,11 +164,27 @@ function assertSkinApplied() {
     fail(`皮肤覆盖校验失败（${errors.length} 项）`);
   }
 
-  log('校验通过：登录/注册页、auth-skin 组件、6 个背景资源、PWA 图标齐全');
+  log('校验通过：登录/注册页、auth-skin 组件、2 个背景海报、PWA 图标齐全');
+}
+
+/**
+ * 功能补丁：m3u8 子链改用站点根相对路径（详见 ensure-m3u8-proxy-base.mjs）。
+ * 这是功能修复，不是外观，所以不受 SKIN_OVERLAY=0 影响；上游同步覆盖掉时靠它补回。
+ */
+function ensureProxyBase() {
+  const script = join(ROOT, 'scripts', 'ensure-m3u8-proxy-base.mjs');
+  if (!existsSync(script)) {
+    log('! 缺 scripts/ensure-m3u8-proxy-base.mjs，跳过 m3u8 子链修复');
+    return;
+  }
+  execFileSync(process.execPath, [script], { stdio: 'inherit' });
 }
 
 export function applySkinOverlay({ checkOnly = false, quiet = false } = {}) {
   const say = quiet ? () => {} : log;
+
+  // 先补功能，再谈外观（--check 模式只读，不写盘）
+  if (!checkOnly) ensureProxyBase();
 
   if (process.env.SKIN_OVERLAY === '0' || process.env.SKIN_OVERLAY === 'false') {
     log('SKIN_OVERLAY=0，跳过皮肤覆盖（将部署上游原生外观）');

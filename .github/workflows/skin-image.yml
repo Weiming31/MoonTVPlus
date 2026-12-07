@@ -47,7 +47,7 @@ jobs:
         uses: actions/checkout@v4
 
       # ---- 皮肤：构建前覆盖进源码树 ----
-      # 皮肤放在 .skin/files/ 下，按 upstream 相对路径组织（16 个文件）。
+      # 皮肤放在 .skin/files/ 下，按 upstream 相对路径组织（12 个文件）。
       # 这一步把外观文件盖到 src/ 与 public/，业务逻辑一行不动。
       - name: Apply skin overlay
         run: |
@@ -68,11 +68,11 @@ jobs:
             echo "::error::皮肤覆盖失败：缺 src/components/auth-skin/AuthShell.tsx"
             exit 1
           fi
-          n=$(ls public/icons/skin/login-bg-*.mp4 public/icons/skin/login-bg-poster-*.webp | wc -l)
-          if [ "$n" -ne 6 ]; then
-            echo "::error::背景资源不全（$n/6）"
-            exit 1
-          fi
+          # 登录页只用静态海报（视频层已移除）：两张海报必须存在且非空
+          for f in login-bg-poster-1440.webp login-bg-poster-640.webp; do
+            test -s "public/icons/skin/$f" \
+              || { echo "::error::背景海报缺失或为空：public/icons/skin/$f"; exit 1; }
+          done
           # favicon 与 PWA 图标：皮肤版是登录卡片上那个渐变方块，
           # 尺寸必须齐全，否则 iOS 主屏图标 / 安卓安装横幅会挑到旧图。
           for s in 192 256 384 512; do
