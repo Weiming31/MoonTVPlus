@@ -32,7 +32,7 @@ import {
   readFileSync,
   statSync,
 } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -167,24 +167,8 @@ function assertSkinApplied() {
   log('校验通过：登录/注册页、auth-skin 组件、2 个背景海报、PWA 图标齐全');
 }
 
-/**
- * 功能补丁：m3u8 子链改用站点根相对路径（详见 ensure-m3u8-proxy-base.mjs）。
- * 这是功能修复，不是外观，所以不受 SKIN_OVERLAY=0 影响；上游同步覆盖掉时靠它补回。
- */
-function ensureProxyBase() {
-  const script = join(ROOT, 'scripts', 'ensure-m3u8-proxy-base.mjs');
-  if (!existsSync(script)) {
-    log('! 缺 scripts/ensure-m3u8-proxy-base.mjs，跳过 m3u8 子链修复');
-    return;
-  }
-  execFileSync(process.execPath, [script], { stdio: 'inherit' });
-}
-
 export function applySkinOverlay({ checkOnly = false, quiet = false } = {}) {
   const say = quiet ? () => {} : log;
-
-  // 先补功能，再谈外观（--check 模式只读，不写盘）
-  if (!checkOnly) ensureProxyBase();
 
   if (process.env.SKIN_OVERLAY === '0' || process.env.SKIN_OVERLAY === 'false') {
     log('SKIN_OVERLAY=0，跳过皮肤覆盖（将部署上游原生外观）');

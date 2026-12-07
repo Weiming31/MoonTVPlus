@@ -57,19 +57,9 @@ jobs:
           # 我们的提交只新增 .skin/ 与 .github/，上游不会碰这两个路径，
           # 理论上永远 fast-forward 或干净合并。真冲突就失败退出，人工处理。
           if ! git merge --no-edit upstream/main; then
-            # 唯一允许自动化解的冲突：m3u8 proxy route（我们在这上面有功能补丁）。
-            # 先取上游版本完成合并，再由下一步 ensure-m3u8-proxy-base.mjs 补回修复。
-            unmerged=$(git diff --name-only --diff-filter=U | sort)
-            if [ "$unmerged" = "src/app/api/proxy/vod/m3u8/route.ts" ]; then
-              echo "::warning::route.ts 与上游冲突，先取上游版本，稍后自动补回修复"
-              git checkout --theirs -- src/app/api/proxy/vod/m3u8/route.ts
-              git add src/app/api/proxy/vod/m3u8/route.ts
-              git commit --no-edit
-            else
-              echo "::error::上游改动与皮肤分支冲突，请手动合并后再推送"
-              git merge --abort || true
-              exit 1
-            fi
+            echo "::error::上游改动与皮肤分支冲突，请手动合并后再推送"
+            git merge --abort || true
+            exit 1
           fi
 
           echo "合并后 VERSION.txt = $(tr -d '[:space:]' < VERSION.txt)"
@@ -82,21 +72,3 @@ jobs:
             echo "皮肤版 \`page.tsx\` 基于旧版逻辑，请本地重新套皮肤后推送。" >> "$GITHUB_STEP_SUMMARY"
           fi
           git push origin HEAD:main
-
-      # 上游同步可能把 fork 的功能补丁覆盖掉（merge 取上游版、或上游自己改了同段）。
-      # 这一步幂等补回「m3u8 子链用站点根相对路径」，有改动才提交推送。
-      - name: Re-apply m3u8 proxy-base fix
-        if: steps.cmp.outputs.same == 'false'
-        run: |
-          set -euo pipefail
-          git config user.name  'skin-sync-bot'
-          git config user.email 'skin-sync-bot@users.noreply.github.com'
-          node scripts/ensure-m3u8-proxy-base.mjs
-          if [ -n "$(git status --porcelain)" ]; then
-            git add src/app/api/proxy/vod/m3u8/route.ts
-            git commit -m "fix(proxy): 上游同步后自动补回 m3u8 子链相对路径修复"
-            git push origin HEAD:main
-            echo "### 🩹 已补回 m3u8 子链修复并推送" >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "m3u8 子链修复仍在，无需补丁"
-          fi
