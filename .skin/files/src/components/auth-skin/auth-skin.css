@@ -871,14 +871,22 @@ html:not(.dark) .auth-stage {
   color-scheme: light;
 }
 
-/* 深色海报 → 亮色不显示，避免整屏发灰 */
+/* 亮色下海报照常显示：把深色滤镜去掉、提一点亮度，再用白色薄膜压出可读性。
+   LQIP 是深色小图，亮色下不垫（垫了反而发灰），未加载完时用下面的渐变色兜底。 */
 html:not(.dark) .auth-lqip,
-html:not(.dark) .auth-poster,
 html:not(.dark) .auth-bg video {
   opacity: 0;
 }
 
-/* 铺底：暖白 + 主色/次色双向光晕，和 theme.css 的 body 同一个配方 */
+html:not(.dark) .auth-poster {
+  filter: brightness(1.08) saturate(0.95);
+}
+
+html:not(.dark) .auth-poster.ready {
+  opacity: 1;
+}
+
+/* 铺底：海报没加载出来 / 用户没配图时，用主题色光晕顶住 */
 html:not(.dark) .auth-bg {
   background:
     radial-gradient(90% 62% at 84% -10%, rgba(239, 38, 87, 0.16), transparent 64%),
@@ -886,36 +894,38 @@ html:not(.dark) .auth-bg {
     linear-gradient(180deg, #faf7f9 0%, #f4eef3 46%, #efe8ee 100%);
 }
 
+/* 亮色薄膜：整体提亮而不是压暗，左侧再重一点保证表单对比度 */
 html:not(.dark) .auth-bg::before {
-  background: radial-gradient(
-    120% 90% at 50% 0%,
-    rgba(255, 255, 255, 0.55),
-    rgba(255, 255, 255, 0) 70%
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.32) 0%,
+    rgba(255, 255, 255, 0.12) 55%,
+    rgba(255, 255, 255, 0.28) 100%
   );
 }
 
-/* 亮色不需要压暗，改成"右侧提亮 + 边缘留白"的柔和光，深浅层次靠它 */
+/* 亮色不需要压暗，改成"左侧暖白 + 右侧留图"的柔和光 */
 html:not(.dark) .auth-bg::after {
   background:
     linear-gradient(
       90deg,
-      rgba(250, 247, 249, 0.86) 0%,
-      rgba(250, 247, 249, 0.66) 26%,
-      rgba(250, 247, 249, 0.16) 48%,
+      rgba(250, 247, 249, 0.94) 0%,
+      rgba(250, 247, 249, 0.78) 26%,
+      rgba(250, 247, 249, 0.26) 46%,
       rgba(250, 247, 249, 0) 60%
     ),
     radial-gradient(
-      60% 50% at 82% 58%,
-      rgba(255, 255, 255, 0.5) 0%,
-      rgba(255, 255, 255, 0.12) 58%,
+      58% 50% at 82% 58%,
+      rgba(255, 255, 255, 0.42) 0%,
+      rgba(255, 255, 255, 0.1) 58%,
       rgba(255, 255, 255, 0) 100%
     ),
     linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.4) 0%,
-      rgba(255, 255, 255, 0) 22%,
-      rgba(255, 255, 255, 0) 72%,
-      rgba(246, 242, 245, 0.9) 100%
+      rgba(255, 255, 255, 0.35) 0%,
+      rgba(255, 255, 255, 0) 24%,
+      rgba(255, 255, 255, 0) 70%,
+      rgba(246, 242, 245, 0.92) 100%
     );
 }
 

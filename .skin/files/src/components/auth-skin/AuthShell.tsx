@@ -2,6 +2,7 @@
 'use client';
 
 import { ReactNode, useEffect, useRef } from 'react';
+import { useTheme } from 'next-themes';
 
 import './auth-skin.css';
 
@@ -45,6 +46,21 @@ export function AuthShell({
   image?: string;
 }) {
   const bgRef = useRef<HTMLDivElement>(null);
+  const { setTheme } = useTheme();
+
+  /**
+   * 登录 / 注册页的品牌基调是暗色。
+   * 这里只做「兜底」：用户没显式选过主题（localStorage 里是空或 'system'）时落 dark；
+   * 一旦他自己点过右上角开关，就尊重他的选择，不再插手 —— 否则等于把开关废掉。
+   */
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('theme');
+      if (!saved || saved === 'system') setTheme('dark');
+    } catch {
+      /* 无痕模式禁 localStorage：忽略即可，不阻断渲染 */
+    }
+  }, [setTheme]);
 
   useEffect(() => {
     const box = bgRef.current;
